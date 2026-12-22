@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Yapay zekâ işareti analizörü</title>
+<style>
+@font-face{font-family:'Schibsted Grotesk';font-weight:400;font-display:swap;src:url(fonts/schibsted-grotesk-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Schibsted Grotesk';font-weight:400;font-display:swap;src:url(fonts/schibsted-grotesk-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Schibsted Grotesk';font-weight:500;font-display:swap;src:url(fonts/schibsted-grotesk-latin-ext-500-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Schibsted Grotesk';font-weight:500;font-display:swap;src:url(fonts/schibsted-grotesk-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Schibsted Grotesk';font-weight:700;font-display:swap;src:url(fonts/schibsted-grotesk-latin-ext-700-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Schibsted Grotesk';font-weight:700;font-display:swap;src:url(fonts/schibsted-grotesk-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Schibsted Grotesk';font-weight:800;font-display:swap;src:url(fonts/schibsted-grotesk-latin-ext-800-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:'Schibsted Grotesk';font-weight:800;font-display:swap;src:url(fonts/schibsted-grotesk-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0f0d,#e6f2ec);--mute:light-dark(#4d5a54,#9db5aa);--em:light-dark(#00a86b,#19c486);--emk:light-dark(#00804f,#5fe0ad);--pk:light-dark(#ffd6e0,#3b1a25);--ai:light-dark(#d81b55,#ff5c8a);--line:light-dark(#0b0f0d,#cfe6db);--soft:light-dark(#f2f7f4,#0b2219)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.05;margin:0}
+button,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:0 16px;border:2px solid var(--line);background:var(--bg);font-weight:700;cursor:pointer;border-radius:0}
+button:focus-visible,select:focus-visible,textarea:focus-visible,label.file:focus-within{outline:3px solid var(--ai);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--em);color:#04140d}
+header .wrap{display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between;padding-block:28px 22px}
+header h1{font-size:clamp(32px,5vw,50px)}
+header p{margin:0;max-width:46ch;font-weight:500}
+</style>
+<header><div class="wrap">
+  <h1>Yapay zekâ işareti<br>analizörü</h1>
+  <p>Metni yapıştırın ya da dosya yükleyin. Uzun metinler bölümlere ayrılır, her bölüm ayrı puanlanır ve puanın nedenleri metin üzerinde gösterilir.</p>
+</div></header>
+
+<style>
+.box{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);border:2px solid var(--line);border-top:0;margin-bottom:28px}
+@media(max-width:820px){.box{grid-template-columns:minmax(0,1fr)}}
+.in{padding:20px;display:flex;flex-direction:column;gap:12px;border-right:2px solid var(--line)}
+@media(max-width:820px){.in{border-right:0;border-bottom:2px solid var(--line)}}
+textarea{width:100%;min-height:300px;flex:1;resize:vertical;border:2px solid var(--line);padding:14px;background:var(--bg);font-size:16px;line-height:1.5}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+label.file{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border:2px solid var(--line);font-weight:700;cursor:pointer}
+label.file input{position:absolute;opacity:0;width:1px;height:1px}
+select{min-height:44px;border:2px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.meta{font-size:14px;color:var(--mute)}
+.res{background:var(--pk);padding:20px;display:flex;flex-direction:column;gap:14px}
+.res .lbl{font-size:14px;font-weight:700}
+.big{display:flex;align-items:baseline;gap:10px}
+.big b{font-size:clamp(64px,9vw,96px);font-weight:800;line-height:.9}
+.big span{font-size:22px;font-weight:700}
+.verdict{font-size:22px;font-weight:800;line-height:1.15}
+.scale{position:relative;height:18px;background:linear-gradient(90deg,var(--em) 0 35%,var(--soft) 35% 65%,var(--ai) 65%);border:2px solid var(--line)}
+.scale i{position:absolute;top:-8px;width:4px;height:30px;background:var(--ink);transform:translateX(-2px)}
+.scale+div{display:flex;justify-content:space-between;font-size:13px;font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid var(--line);padding-top:12px;gap:8px}
+.facts b{display:block;font-size:24px;font-weight:800}
+.facts span{font-size:13px}
+.warn{font-size:14px;border-left:4px solid var(--ai);padding-left:10px;margin:0}
+</style>
+<main class="wrap">
+<section class="box" aria-label="Analiz">
+  <div class="in">
+    <label for="metin" class="lbl" style="font-weight:700">İncelenecek metin</label>
+    <textarea id="metin" spellcheck="false" placeholder="Metni buraya yapıştırın…"></textarea>
+    <div class="meta" id="sayac"></div>
+    <div class="row">
+      <button class="go" id="analiz">Analiz et</button>
+      <label class="file">Dosya yükle<input type="file" id="dosya" accept=".txt,.md,.docx,.pdf,text/plain"></label>
+      <select id="dil" aria-label="Dil"><option value="">Dil: otomatik</option><option value="tr">Türkçe</option><option value="en">İngilizce</option></select>
+      <button id="temizle">Temizle</button>
+    </div>
+    <div class="meta" id="durum">Örnek metin yüklü: bölümleri farklı üsluplarda yazılmış bir deneme metni. Kendi metninizle değiştirebilirsiniz.</div>
+  </div>
+  <div class="res" aria-live="polite">
+    <div class="lbl">Genel yapay zekâ işareti puanı</div>
+    <div class="big"><b id="puan">–</b><span>/ 100</span></div>
+    <div class="verdict" id="karar">Analiz bekleniyor</div>
+    <div class="scale"><i id="ibre" style="left:50%"></i></div>
+    <div><span>İnsan yazısına yakın</span><span>Belirsiz</span><span>Yapay zekâ işaretleri</span></div>
+    <div class="facts"><div><b id="fk">–</b><span>kelime</span></div><div><b id="fb">–</b><span>bölüm</span></div><div><b id="fy">–</b><span>yüksek puanlı bölüm</span></div></div>
+    <p class="warn">Bu puan bir ipucudur, kanıt değildir. Kimse hakkında yalnızca bu sonuca dayanarak karar vermeyin.</p>
+    <button id="kopyala">Raporu kopyala</button>
+  </div>
+</section>
+
+<style>
+.strip{display:flex;height:46px;border:2px solid var(--line);margin:14px 0 8px}
+.strip button{flex:1 1 0;min-width:4px;padding:0;border:0;border-right:1px solid var(--bg);min-height:0}
+.strip button:last-child{border-right:0}
+h2{font-size:clamp(26px,3.5vw,34px);margin-top:8px}
+.sub{color:var(--mute);margin:6px 0 0;max-width:70ch}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:6px 0 18px}
+mark.a{background:color-mix(in srgb,var(--ai) 22%,transparent);color:inherit;border-bottom:2px solid var(--ai);padding:0 1px}
+mark.h{background:color-mix(in srgb,var(--em) 22%,transparent);color:inherit;border-bottom:2px solid var(--em);padding:0 1px}
+.seg{display:grid;grid-template-columns:96px minmax(0,1fr);border:2px solid var(--line);margin-bottom:12px;scroll-margin-top:16px}
+@media(max-width:600px){.seg{grid-template-columns:minmax(0,1fr)}}
+.seg .sc{padding:12px;font-weight:800;color:#fff;display:flex;flex-direction:column;gap:2px}
+.seg .sc b{font-size:34px;line-height:1}
+.seg .sc span{font-size:13px;font-weight:600}
+@media(max-width:600px){.seg .sc{flex-direction:row;align-items:baseline;gap:10px}}
+.seg .tx{padding:12px 16px}
+.seg .tx p{margin:0 0 8px;max-width:75ch}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chips span{font-size:13px;font-weight:600;padding:3px 8px;border:1.5px solid var(--line)}
+.chips .up{background:color-mix(in srgb,var(--ai) 14%,transparent)}
+.chips .dn{background:color-mix(in srgb,var(--em) 16%,transparent)}
+.seg.flash{outline:4px solid var(--ai)}
+</style>
+<section aria-label="Bölümler">
+  <h2 id="bh">Bölüm bölüm sonuç</h2>
+  <p class="sub">Her şerit bir bölümü gösterir; bir şeride tıklayarak o bölüme gidebilirsiniz. Renk ne kadar pembeyse yapay zekâ işaretleri o kadar yoğundur.</p>
+  <div class="strip" id="serit"></div>
+  <div class="legend"><span><mark class="a">pembe altı çizili</mark> yapay zekâ metinlerinde sık geçen kalıp ifadeler</span><span><mark class="h">yeşil altı çizili</mark> gündelik ve kişisel dil işaretleri</span></div>
+  <div id="bolumler"></div>
+</section>
+
+<style>
+.sig{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:0;border:2px solid var(--line);margin:16px 0 32px}
+.sig>div{padding:14px 16px;border-right:2px solid var(--line);border-bottom:2px solid var(--line);margin:0 -2px -2px 0}
+.sig h3{font-size:17px;font-weight:700}
+.sig .v{font-size:28px;font-weight:800;margin:4px 0}
+.bar{height:10px;background:var(--soft);border:1.5px solid var(--line);position:relative}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.sig p{margin:6px 0 0;font-size:14px;color:var(--mute)}
+</style>
+<section aria-label="Sinyaller">
+  <h2>Puanı oluşturan ölçütler</h2>
+  <p class="sub">Belgenin tamamı için hesaplanan değerler. Her ölçüt tek başına zayıf bir sinyaldir; puan bunların birleşiminden çıkar.</p>
+  <div class="sig" id="sinyal"></div>
+</section>
+
+<style>
+.how{background:var(--em);color:#04140d;margin:0 -20px;padding:28px 20px 34px}
+@media(min-width:1280px){.how{margin:0;}}
+.how h2{margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:20px 32px}
+.cols h3{font-size:19px;margin-bottom:6px}
+.cols p,.cols ul{margin:0;font-size:16px}
+.cols ul{padding-left:20px}
+footer{padding:20px 0 40px;font-size:14px;color:var(--mute)}
+</style>
+<section class="how" aria-label="Nasıl çalışır">
+  <h2>Nasıl çalışır, nerede yanılır</h2>
+  <div class="cols">
+    <div><h3>Ne ölçer</h3><p>Araç bir dil modeli çalıştırmaz; metnin istatistiksel özelliklerine bakar: cümle uzunluklarının ne kadar değiştiği, yapay zekâ metinlerinde sık görülen kalıp ifadeler, geçiş kelimeleriyle başlayan cümleler, “-maktadır” gibi resmî ekler, somut ayrıntılar (sayı, alıntı, özel ad) ve gündelik/kişisel dil.</p></div>
+    <div><h3>Uzun metinler</h3><p>Metin, paragraf sınırlarına uyarak yaklaşık 110 kelimelik bölümlere ayrılır. Her bölüm ayrı puanlanır; genel puan, bölümlerin kelime sayısına göre ağırlıklı ortalamasıdır. Böylece insan ve yapay zekâ yazısının karıştığı yerler görünür olur.</p></div>
+    <div><h3>Bilinen zayıflıklar</h3><ul><li>Resmî, akademik ve sade yazılmış insan metinleri yüksek puan alabilir.</li><li>Düzenlenmiş ya da “insanlaştırılmış” yapay zekâ metinleri düşük puan alabilir.</li><li>80 kelimenin altındaki bölümlerde sonuç çok belirsizdir.</li><li>Yalnızca Türkçe ve İngilizce kalıp listeleri vardır.</li></ul></div>
+  </div>
+</section>
+<footer>Metniniz yalnızca bu cihazda işlenir; uygulamanın internet izni yoktur ve hiçbir yere veri göndermez.</footer>
+</main>
+
+<script>
+{
+// Yapay zekâ işareti analiz motoru (sezgisel / istatistiksel)
+const LEX = {
+  tr: {
+    strong: ['önemli bir rol oyna','kritik bir rol','kilit bir rol','hayati bir öneme','hayati önem','büyük önem taşı','önem taşımaktadır','göz önünde bulundurul','bu bağlamda','bu çerçevede','özetlemek gerekirse','özetle','unutulmamalıdır','belirtmek gerekir','belirtmekte fayda','dikkat çekmektedir','kapsamlı bir','çok yönlü','derinlemesine','katkı sağlamaktadır','katkıda bulunmaktadır','olanak tanımaktadır','olanak tanır','olanak sağla','hızla gelişen','dijital çağ','vazgeçilmez','etkili bir şekilde','verimli bir şekilde','en iyi uygulama','temel taşı','yol açmaktadır','ön plana çık','sonuç olarak','buna ek olarak','gerekse','aynı zamanda','potansiyel','sürdürülebilir','bütüncül','ele almak','ele alınmalı','değerli bir','benzersiz bir','dinamik bir','güçlü bir araç'],
+    weak: ['ayrıca','bununla birlikte','öte yandan','dolayısıyla','bu nedenle','günümüzde','son derece','önemlidir','gerekmektedir','sağlamaktadır'],
+    human: ['bence','yani','işte','falan','filan','hani','galiba','sanırım','açıkçası','valla','vallahi','acaba','herhalde','neyse','baya','bayağı','bi ','şey','kanka','hocam','mesela','ya ','be ','ama işte','tamam','aklıma','bilmiyorum','emin değilim','kafam','ben ','benim','bana','bende'],
+    starts: ['ayrıca','bununla birlikte','sonuç olarak','öte yandan','dolayısıyla','bu nedenle','bu bağlamda','özetle','ek olarak','buna ek olarak','her şeyden önce','ilk olarak','son olarak','ikinci olarak','aynı zamanda','bu doğrultuda','bu sayede','böylece']
+  },
+  en: {
+    strong: ['delve','tapestry','testament to','it is important to note','it\'s important to note','it is worth noting','plays a crucial role','plays a pivotal role','plays a vital role','in today\'s','ever-evolving','ever-changing','navigate the','navigating the','landscape','multifaceted','underscore','intricate','foster','realm','seamless','embark','holistic','nuanced','showcase','vibrant','in conclusion','in summary','not only','valuable insight','key takeaway','crucial','pivotal','leverage','robust','comprehensive','paramount','meticulous','unwavering','harness','transformative'],
+    weak: ['furthermore','moreover','additionally','enhance','significant','various','ensure','overall','ultimately','essential'],
+    human: ['i ','i\'m','i\'ve','my ','me ','honestly','kinda','gonna','wanna','lol','yeah','pretty much','stuff','i guess','dunno','anyway','like,','ok ','okay','tbh','idk','maybe','i think','sort of'],
+    starts: ['furthermore','moreover','additionally','however','in conclusion','overall','ultimately','consequently','firstly','secondly','finally','in addition','as a result','thus','therefore','in summary','importantly']
+  }
+};
+
+function detectLang(text) {
+  const t = text.toLowerCase();
+  const tr = (t.match(/[çğıöşü]/g) || []).length + 3 * (t.match(/\b(ve|bir|bu|için|ile|olarak|daha)\b/g) || []).length;
+  const en = 3 * (t.match(/\b(the|and|of|to|is|that|with)\b/g) || []).length;
+  return tr >= en ? 'tr' : 'en';
+}
+
+const low = (s, lang) => s.toLocaleLowerCase(lang === 'tr' ? 'tr' : 'en');
+const wordsOf = (s, lang) => low(s, lang).match(/[\p{L}\p{N}’']+/gu) || [];
+
+function splitSentences(text) {
+  const out = [];
+  for (const para of text.split(/\n\s*\n|\r\n\s*\r\n/)) {
+    const p = para.replace(/\s+/g, ' ').trim();
+    if (!p) continue;
+    const parts = p.split(/(?<=[.!?…])\s+(?=[\p{Lu}0-9"“'‘(«-])/u);
+    parts.forEach((s, i) => { if (s.trim()) out.push({ text: s.trim(), paraStart: i === 0 }); });
+  }
+  return out;
+}
+
+function findAll(lt, ph) {
+  // Sonu boşlukla biten ifade tam kelime olmalı; diğerleri kök olarak (ek alabilir) eşleşir.
+  const whole = ph.endsWith(' '), p = ph.trim(), out = [];
+  let i = 0;
+  while ((i = lt.indexOf(p, i)) !== -1) {
+    const b = lt[i - 1], a = lt[i + p.length];
+    if ((!b || !/[\p{L}\p{N}]/u.test(b)) && (!whole || !a || !/[\p{L}\p{N}]/u.test(a))) out.push([i, i + p.length]);
+    i += p.length;
+  }
+  return out;
+}
+
+function countPhrases(lowText, list) {
+  const hits = [];
+  for (const ph of list) { const n = findAll(lowText, ph).length; if (n) hits.push([ph.trim(), n]); }
+  return hits;
+}
+
+const mean = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+const sd = a => { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) ** 2))); };
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+
+function mattr(words, w = 50) {
+  if (words.length < w) return new Set(words).size / (words.length || 1);
+  let s = 0, n = 0;
+  for (let i = 0; i + w <= words.length; i += 5) { s += new Set(words.slice(i, i + w)).size / w; n++; }
+  return s / n;
+}
+
+function features(sents, lang) {
+  const L = LEX[lang];
+  const text = sents.map(s => s.text).join(' ');
+  const lt = low(text, lang);
+  const words = wordsOf(text, lang);
+  const n = words.length;
+  const lens = sents.map(s => wordsOf(s.text, lang).length).filter(x => x > 0);
+  const cv = lens.length > 2 ? sd(lens) / mean(lens) : null;
+  const strong = countPhrases(lt, L.strong);
+  const weak = countPhrases(lt, L.weak);
+  const human = countPhrases(lt, L.human);
+  const strongN = strong.reduce((a, b) => a + b[1], 0);
+  const weakN = weak.reduce((a, b) => a + b[1], 0);
+  let humanN = human.reduce((a, b) => a + b[1], 0);
+  const qx = (text.match(/[?!]/g) || []).length + (text.match(/\.\.\.|…/g) || []).length;
+  humanN += qx * 0.7;
+  if (lang === 'en') humanN += (lt.match(/n't\b/g) || []).length * 0.5;
+  const starts = sents.filter(s => { const l = low(s.text, lang); return L.starts.some(p => l.startsWith(p)); }).length;
+  // somutluk: sayılar, tırnak içi alıntılar, cümle ortasındaki özel adlar
+  const nums = (text.match(/\b\d[\d.,:%-]*\b/g) || []).length;
+  const quotes = (text.match(/["“”«»]/g) || []).length / 2;
+  let props = 0;
+  for (const s of sents) { const ws = s.text.split(/\s+/).slice(1); props += ws.filter(w => /^[\p{Lu}][\p{Ll}]/u.test(w)).length; }
+  const concreteRate = (nums + quotes * 2 + props * 0.6) / n * 100;
+  const formal = lang === 'tr' ? (lt.match(/(maktadır|mektedir|maktadir|mektedir|dır\.|dir\.)/g) || []).length : 0;
+  return {
+    n, sentences: lens.length, meanLen: mean(lens), cv,
+    markerRate: (strongN + 0.4 * weakN) / n * 100,
+    humanRate: humanN / n * 100,
+    startFrac: lens.length ? starts / lens.length : 0,
+    formalRate: formal / (lens.length || 1),
+    ttr: mattr(words), concreteRate,
+    strong, weak, human
+  };
+}
+
+function scoreOf(f) {
+  const parts = [];
+  if (f.cv !== null) parts.push(['burst', 1.4 * clamp((0.5 - f.cv) / 0.25, -1.2, 1.2)]);
+  parts.push(['marker', f.markerRate === 0 ? -0.5 : 1.5 * clamp(f.markerRate / 1.2 - 0.2, -0.3, 1.6)]);
+  parts.push(['human', -1.4 * clamp(f.humanRate / 1.2, 0, 1.6)]);
+  parts.push(['concrete', -1.1 * clamp((f.concreteRate - 1) / 3, -0.4, 1.4)]);
+  parts.push(['starts', 1.0 * clamp((f.startFrac - 0.12) / 0.2, -0.5, 1.2)]);
+  parts.push(['formal', 0.6 * clamp((f.formalRate - 0.35) / 0.35, -0.6, 1)]);
+  const logit = -0.1 + parts.reduce((a, b) => a + b[1], 0);
+  return { p: 100 / (1 + Math.exp(-logit)), parts };
+}
+
+function segment(sents, lang, target = 110) {
+  const segs = []; let cur = [], cw = 0;
+  for (const s of sents) {
+    const w = wordsOf(s.text, lang).length;
+    if (cw >= target && (s.paraStart || cw + w > target * 1.5)) { segs.push(cur); cur = []; cw = 0; }
+    cur.push(s); cw += w;
+  }
+  if (cur.length) {
+    if (cw < target * 0.4 && segs.length) segs[segs.length - 1].push(...cur); else segs.push(cur);
+  }
+  return segs;
+}
+
+function analyze(text, forceLang) {
+  const lang = forceLang || detectLang(text);
+  const sents = splitSentences(text);
+  const segs = segment(sents, lang).map(ss => { const f = features(ss, lang); const s = scoreOf(f); return { sents: ss, f, ...s }; });
+  const doc = features(sents, lang);
+  const total = segs.reduce((a, s) => a + s.f.n, 0);
+  let p = segs.reduce((a, s) => a + s.p * s.f.n, 0) / (total || 1);
+  // paragraf uzunluğu tekdüzeliği (belge düzeyi)
+  const paras = text.split(/\n\s*\n/).map(x => wordsOf(x, lang).length).filter(x => x > 15);
+  const paraCv = paras.length >= 4 ? sd(paras) / mean(paras) : null;
+  if (paraCv !== null) p = clamp(p + clamp((0.35 - paraCv) * 30, -6, 6), 0, 100);
+  return { lang, segs, doc, p, paraCv, words: total };
+}
+
+
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SAMPLE = "Geçen hafta ilk defa okulda yapay zekâ kullanan bir hocayla ders işledik. Açıkçası başta pek hoşuma gitmedi. Hoca her şeyi bilgisayara soruyor, biz de oturup bakıyoruz yani. Ama sonra bir şey oldu, fikrim biraz değişti.\n\nÖdevimi teslim etmeden önce sisteme yükledim, bana birkaç yerde cümlelerimin çok uzun olduğunu söyledi. Haklıydı da galiba! Ben genelde aklıma ne gelirse yazıyorum, sonra dönüp okumuyorum bile. Bu sefer okudum, iki paragrafı baştan yazdım.\n\nArkadaşlarım hâlâ ikiye bölünmüş durumda. Kimisi bunun kopya olduğunu düşünüyor, kimisi de hesap makinesinden ne farkı var diyor. Bence ikisi de biraz haklı. Hesap makinesi düşünmeni engellemiyor ama bu şey bazen senin yerine düşünüyor gibi geliyor, emin değilim.\n\nNeyse, dönem sonunda ne olacak bilmiyorum. Hoca final için yapay zekâ yasak dedi, kâğıt kalemle yazacağız. Biraz korkuyorum açıkçası çünkü artık elle uzun yazı yazmaya alışık değilim. Kim alışık ki?\n\nYapay zekâ, günümüzde eğitim alanında önemli bir rol oynamaktadır. Hızla gelişen teknolojiler sayesinde öğrenciler ve öğretmenler yeni araçlara kolayca erişebilmektedir. Bu bağlamda, yapay zekâ destekli uygulamalar öğrenme süreçlerini kişiselleştirme olanağı sağlamaktadır.\n\nAyrıca, yapay zekâ öğretmenlerin iş yükünü azaltarak daha verimli bir şekilde çalışmalarına katkıda bulunmaktadır. Otomatik değerlendirme sistemleri, ödevlerin hızlı ve tutarlı bir şekilde puanlanmasına olanak tanımaktadır. Bununla birlikte, bu sistemlerin doğruluğu ve güvenilirliği dikkatle ele alınmalıdır.\n\nÖte yandan, yapay zekânın eğitimde kullanımı bazı etik sorunları da beraberinde getirmektedir. Öğrenci verilerinin gizliliği, algoritmik önyargılar ve akademik dürüstlük gibi konular göz önünde bulundurulmalıdır. Dolayısıyla, kurumların kapsamlı ve sürdürülebilir politikalar geliştirmesi büyük önem taşımaktadır.\n\nSonuç olarak, yapay zekâ eğitimde hem büyük fırsatlar hem de önemli zorluklar sunmaktadır. Bu teknolojinin bilinçli ve sorumlu bir şekilde kullanılması, eğitimin kalitesini artırmada kilit bir rol oynayacaktır. Gelecekte, insan ve yapay zekâ iş birliğinin eğitimin temel taşı haline gelmesi beklenmektedir.\n\nBu çalışmada, 2019-2023 yılları arasında üç devlet üniversitesinde öğrenim gören 412 lisans öğrencisinin akademik yazma alışkanlıkları incelenmiştir. Veriler yarı yapılandırılmış görüşmeler ve öğrenci ödevlerinin içerik analizi yoluyla toplanmıştır. Katılımcıların yaklaşık üçte biri, ödev hazırlarken çevrimiçi kaynaklardan doğrudan alıntı yaptığını, ancak kaynak göstermeyi çoğu zaman unuttuğunu belirtmiştir.\n\nGörüşmelerde öne çıkan temalardan biri zaman baskısıdır. Bir öğrenci, \"Üç ödevin teslimi aynı haftaya denk gelince kopyala yapıştır kaçınılmaz oluyor\" ifadesini kullanmıştır. Benzer görüşler özellikle mühendislik fakültesindeki katılımcılar arasında yaygındır. Sosyal bilimler öğrencileri ise kaynak gösterme kurallarını daha iyi bildiklerini, fakat APA biçiminin ayrıntılarında zorlandıklarını aktarmıştır.\n\nBulgular, intihalin büyük ölçüde bilinçli bir hile girişiminden çok bilgi eksikliği ve zaman yönetimi sorunlarından kaynaklandığını göstermektedir. Ne var ki örneklem yalnızca üç kurumla sınırlıdır ve sonuçların genellenmesinde dikkatli olunmalıdır. İleride yapılacak çalışmaların özel üniversiteleri de kapsaması önerilir.";
+const col = p => p >= 65 ? 'var(--ai)' : p <= 35 ? 'var(--em)' : '#7a8a83';
+const shown = p => Math.round(clamp(p, 1, 99));
+const verdict = p => p >= 65 ? 'Yapay zekâ işaretleri yoğun' : p <= 35 ? 'İnsan yazısına daha yakın' : 'Belirsiz: net bir sinyal yok';
+let last = null;
+
+function highlight(sentText, lang, phrases) {
+  const lt = low(sentText, lang);
+  if (lt.length !== sentText.length) return esc(sentText);
+  const ranges = [];
+  for (const [ph, cls] of phrases) for (const [x, y] of findAll(lt, ph)) ranges.push([x, y, cls]);
+  ranges.sort((a, b) => a[0] - b[0]);
+  let out = '', pos = 0;
+  for (const [a, b, c] of ranges) { if (a < pos) continue; out += esc(sentText.slice(pos, a)) + `<mark class="${c}">` + esc(sentText.slice(a, b)) + '</mark>'; pos = b; }
+  return out + esc(sentText.slice(pos));
+}
+
+const NAMES = {
+  burst: ['Cümle uzunlukları tekdüze', 'Cümle uzunlukları çeşitli'],
+  marker: ['Kalıp ifadeler yoğun', 'Kalıp ifade yok denecek kadar az'],
+  human: ['Gündelik dil yok', 'Gündelik ve kişisel dil var'],
+  concrete: ['Somut ayrıntı az', 'Somut ayrıntı var (sayı, alıntı, ad)'],
+  starts: ['Cümleler sık sık geçiş kelimesiyle başlıyor', 'Geçiş kelimesiyle başlama az'],
+  formal: ['“-maktadır” tarzı resmî ekler sık', 'Resmî ek kullanımı az']
+};
+function chips(parts, f) {
+  return parts.filter(([k, v]) => Math.abs(v) >= 0.3 && !(k === 'human' && v === 0))
+    .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 4)
+    .map(([k, v]) => `<span class="${v > 0 ? 'up' : 'dn'}">${v > 0 ? '▲' : '▼'} ${NAMES[k][v > 0 ? 0 : 1]}</span>`).join('')
+    + (f.n < 80 ? '<span>Bölüm kısa, sonuç çok belirsiz</span>' : '');
+}
+
+function run() {
+  const text = $('metin').value.trim();
+  if (wordsOf(text, 'tr').length < 30) { $('durum').textContent = 'Anlamlı bir sonuç için en az 30 kelime gerekiyor; 150 kelime ve üstü önerilir.'; return; }
+  const r = analyze(text, $('dil').value || undefined);
+  last = r;
+  const P = shown(r.p);
+  $('puan').textContent = P; $('karar').textContent = verdict(r.p); $('ibre').style.left = P + '%';
+  $('fk').textContent = r.words.toLocaleString('tr-TR'); $('fb').textContent = r.segs.length;
+  $('fy').textContent = r.segs.filter(s => s.p >= 65).length;
+  $('durum').textContent = `Dil: ${r.lang === 'tr' ? 'Türkçe' : 'İngilizce'}${$('dil').value ? '' : ' (otomatik algılandı)'}. ${r.words < 150 ? 'Metin kısa; sonucu temkinli yorumlayın.' : ''}`;
+  $('serit').innerHTML = r.segs.map((s, i) => `<button style="flex-grow:${s.f.n};background:${col(s.p)}" aria-label="Bölüm ${i + 1}: ${shown(s.p)} puan" data-i="${i}"></button>`).join('');
+  const L = LEX[r.lang];
+  const ph = [...L.strong.map(p => [p, 'a']), ...L.weak.map(p => [p, 'a']), ...L.human.map(p => [p, 'h'])];
+  $('bolumler').innerHTML = r.segs.map((s, i) => {
+    const paras = []; for (const st of s.sents) { if (st.paraStart || !paras.length) paras.push([]); paras[paras.length - 1].push(highlight(st.text, r.lang, ph)); }
+    return `<article class="seg" id="b${i}"><div class="sc" style="background:${col(s.p)}"><b>${shown(s.p)}</b><span>Bölüm ${i + 1}</span><span>${s.f.n} kelime</span></div><div class="tx">${paras.map(p => `<p>${p.join(' ')}</p>`).join('')}<div class="chips">${chips(s.parts, s.f)}</div></div></article>`;
+  }).join('');
+  const d = r.doc;
+  const sig = [
+    ['Cümle uzunluğu çeşitliliği', d.cv == null ? '–' : d.cv.toFixed(2), d.cv == null ? 0 : clamp(d.cv / 1, 0, 1), 'İnsanlar kısa ve uzun cümleleri karıştırır (genelde 0,5 üstü). Yapay zekâ metinlerinde değerler daha düşük ve tekdüzedir.'],
+    ['Kalıp ifade yoğunluğu', d.markerRate.toFixed(1) + ' / 100 kelime', clamp(d.markerRate / 8, 0, 1), topList(d.strong.concat(d.weak)) || 'Listede yer alan kalıp ifade bulunmadı.'],
+    ['Gündelik ve kişisel dil', d.humanRate.toFixed(1) + ' / 100 kelime', clamp(d.humanRate / 8, 0, 1), topList(d.human) || 'Kişisel ifade, soru, ünlem ya da gündelik söz bulunmadı.'],
+    ['Geçiş kelimesiyle başlayan cümleler', '%' + Math.round(d.startFrac * 100), clamp(d.startFrac / 0.5, 0, 1), '“Ayrıca”, “Bununla birlikte”, “Sonuç olarak” gibi açılışlar yapay zekâ metinlerinde belirgin şekilde sık görülür.'],
+    ['Somut ayrıntı', d.concreteRate.toFixed(1) + ' / 100 kelime', clamp(d.concreteRate / 6, 0, 1), 'Sayılar, tırnak içi alıntılar ve cümle ortasındaki özel adlar. Genel geçer anlatımlarda az olur.'],
+    ['Paragraf uzunluğu tekdüzeliği', r.paraCv == null ? '–' : r.paraCv.toFixed(2), r.paraCv == null ? 0 : clamp(r.paraCv, 0, 1), r.paraCv == null ? 'Hesaplamak için en az 4 paragraf gerekiyor.' : 'Paragraflar birbirine çok yakın uzunluktaysa (0,35 altı) puan biraz artar.']
+  ];
+  $('sinyal').innerHTML = sig.map(([h, v, w, p]) => `<div><h3>${h}</h3><div class="v">${esc(v).replace(/(\d)\.(\d)/g, "$1,$2")}</div><div class="bar"><i style="width:${(w * 100).toFixed(0)}%"></i></div><p>${p}</p></div>`).join('');
+}
+function topList(hits) {
+  if (!hits.length) return '';
+  return 'En sık: ' + hits.sort((a, b) => b[1] - a[1]).slice(0, 5).map(([p, n]) => `“${esc(p)}” ×${n}`).join(', ');
+}
+function count() { const n = wordsOf($('metin').value, 'tr').length; $('sayac').textContent = n.toLocaleString('tr-TR') + ' kelime'; }
+
+async function loadScript(src) { return new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => no(new Error('Kütüphane yüklenemedi')); document.head.append(s); }); }
+async function readFile(f) {
+  const name = f.name.toLowerCase();
+  if (name.endsWith('.docx')) {
+    if (!window.mammoth) await loadScript('lib/mammoth.browser.min.js');
+    const r = await mammoth.extractRawText({ arrayBuffer: await f.arrayBuffer() }); return r.value;
+  }
+  if (name.endsWith('.pdf')) {
+    if (!window.pdfjsLib) { await loadScript('lib/pdf.min.js'); await loadScript('lib/pdf.worker.min.js'); pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js'; }
+    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(await f.arrayBuffer()) }).promise;
+    let out = [];
+    for (let i = 1; i <= doc.numPages; i++) {
+      $('durum').textContent = `PDF okunuyor: sayfa ${i} / ${doc.numPages}`;
+      const c = await (await doc.getPage(i)).getTextContent();
+      let page = '', lastY = null;
+      for (const it of c.items) { const y = it.transform[5]; if (lastY !== null && Math.abs(y - lastY) > 14) page += '\n\n'; else if (lastY !== null && Math.abs(y - lastY) > 2) page += ' '; page += it.str; lastY = y; }
+      out.push(page);
+    }
+    return out.join('\n\n').replace(/-\n\n(?=\p{Ll})/gu, '');
+  }
+  return await f.text();
+}
+
+$('analiz').addEventListener('click', run);
+$('temizle').addEventListener('click', () => { $('metin').value = ''; count(); $('metin').focus(); });
+$('metin').addEventListener('input', count);
+$('metin').addEventListener('change', run);
+$('dil').addEventListener('change', () => last && run());
+$('dosya').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('durum').textContent = `${f.name} okunuyor…`;
+  try { const t = await readFile(f); $('metin').value = t; count(); $('durum').textContent = `${f.name} yüklendi.`; run(); }
+  catch (err) { $('durum').textContent = `Dosya okunamadı: ${err.message}. Metni kopyalayıp yapıştırmayı deneyin.`; }
+  e.target.value = '';
+});
+$('serit').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const el = $('b' + b.dataset.i); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); el.classList.add('flash'); setTimeout(() => el.classList.remove('flash'), 1200); });
+$('kopyala').addEventListener('click', async () => {
+  if (!last) return;
+  const lines = [`Yapay zekâ işareti puanı: ${shown(last.p)}/100 (${verdict(last.p)})`, `${last.words} kelime, ${last.segs.length} bölüm`, ...last.segs.map((s, i) => `Bölüm ${i + 1}: ${shown(s.p)} (${s.f.n} kelime) – ${s.sents[0].text.slice(0, 60)}…`), 'Not: Bu puan istatistiksel bir ipucudur, kanıt değildir.'];
+  try { if (window.Android) Android.copy(lines.join('\n')); else await navigator.clipboard.writeText(lines.join('\n')); $('kopyala').textContent = 'Kopyalandı'; } catch { $('kopyala').textContent = 'Kopyalanamadı'; }
+  setTimeout(() => $('kopyala').textContent = 'Raporu kopyala', 1500);
+});
+
+if (!$('metin').value) $('metin').value = SAMPLE;
+count();
+setTimeout(run, 0);
+}
+</script>
+</body>
+</html>
